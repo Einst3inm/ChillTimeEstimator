@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Estimate how long a drink takes to chill in the fridge, the freezer or an ice-water bath, and how long ice cubes take to freeze.">
 <meta name="theme-color" content="#005F8E" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#034264" media="(prefers-color-scheme: dark)">
@@ -260,8 +261,6 @@ td{padding:6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-
 /* footer, sheets */
 .foot{padding-top:14px;padding-bottom:max(32px,calc(env(safe-area-inset-bottom) + 16px));font-size:14px;color:var(--mut)}
 .foot p{margin-top:6px}
-.foot details{max-width:620px;color:var(--ink)}
-.foot summary{font-size:14px}.foot summary::after{margin-left:0}
 ul{padding-left:20px;margin:0}li{margin:5px 0}
 .sheet{position:fixed;inset:0;z-index:55;background:rgba(20,14,17,.5);display:flex;align-items:flex-end;justify-content:center}
 .sbox{width:100%;max-width:600px;max-height:94%;overflow-y:auto;background:var(--card);border-radius:24px 24px 0 0;padding:12px 16px max(24px,calc(env(safe-area-inset-bottom) + 12px))}
@@ -281,13 +280,20 @@ sub,sup{font-size:.75em;line-height:0}
 </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23005F8E'/><path transform='translate(10 9.6) scale(.8)' d='M50 95H28C21 95 17 91 17 84V56C17 41 41 38 41 25V6H59V25C59 38 83 41 83 56V84C83 91 79 95 72 95H50L50 77.6L44 82.1L50 77.6L56 82.1L50 77.6L50 65L39.1 71.3L32.2 68.4L39.1 71.3L31.8 75.5L39.1 71.3L38.2 78.7L39.1 71.3L50 65L39.1 58.7L38.2 51.3L39.1 58.7L31.8 54.5L39.1 58.7L32.2 61.6L39.1 58.7L50 65L50 52.4L56 47.9L50 52.4L50 44L50 52.4L44 47.9L50 52.4L50 65L60.9 58.7L67.8 61.6L60.9 58.7L68.2 54.5L60.9 58.7L61.8 51.3L60.9 58.7L50 65L60.9 71.3L61.8 78.7L60.9 71.3L68.2 75.5L60.9 71.3L67.8 68.4L60.9 71.3L50 65' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <script>try{var t=localStorage.getItem('chills.theme');if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){}</script>
+<style>
+/* The How it works button: its name where there's room, a ? on a phone */
+.hb span{display:none}
+@media (min-width:480px){.icon.hb{width:auto;padding:0 14px;border-radius:999px;font-weight:700;font-size:14px;white-space:nowrap}.hb svg{display:none}.hb span{display:inline}}
+@media (max-width:345px){.topin{gap:4px}.topin .icon{width:40px;height:40px}}
+</style>
 </head>
 <body>
 <header class="top"><div class="wrap topin">
   <h1 class="brand"><svg width="34" height="34" viewBox="2 2 96 97" aria-hidden="true"><path d="M50 95H28C21 95 17 91 17 84V56C17 41 41 38 41 25V6H59V25C59 38 83 41 83 56V84C83 91 79 95 72 95H50L50 77.6L44 82.1L50 77.6L56 82.1L50 77.6L50 65L39.1 71.3L32.2 68.4L39.1 71.3L31.8 75.5L39.1 71.3L38.2 78.7L39.1 71.3L50 65L39.1 58.7L38.2 51.3L39.1 58.7L31.8 54.5L39.1 58.7L32.2 61.6L39.1 58.7L50 65L50 52.4L56 47.9L50 52.4L50 44L50 52.4L44 47.9L50 52.4L50 65L60.9 58.7L67.8 61.6L60.9 58.7L68.2 54.5L60.9 58.7L61.8 51.3L60.9 58.7L50 65L60.9 71.3L61.8 78.7L60.9 71.3L68.2 75.5L60.9 71.3L67.8 68.4L60.9 71.3L50 65" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>Chills</h1>
+  <button id="helpBtn" class="icon hb" type="button" data-a="how" aria-label="How it works"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><path d="M12 17.2v.3"/></svg><span>How it works</span></button>
   <button id="unitBtn" class="icon" type="button" data-a="unit"></button>
   <button id="themeBtn" class="icon" type="button" data-a="theme"></button>
-  <button id="moreBtn" class="icon" type="button" data-a="more" aria-label="Settings and help"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <button id="moreBtn" class="icon" type="button" data-a="more" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
 </div></header>
 <main class="wrap">
   <div class="kitchen">
@@ -297,18 +303,8 @@ sub,sup{font-size:.75em;line-height:0}
   </div>
 </main>
 <footer class="wrap foot">
-  <details><summary>One of a family of 9 apps with simple uses</summary><ul>
-    <li><a href="https://einst3inm.github.io/PeriodTracker/">Cycles</a> tracks period cycles.</li>
-    <li><a href="https://einst3inm.github.io/BillSplitter/">Dutch?</a> splits a bill.</li>
-    <li><a href="https://einst3inm.github.io/MoneyPlanner/">k’ching</a> plans your money and shows it in charts.</li>
-    <li><a href="https://einst3inm.github.io/JulianDateConverter/">Julian Days</a> converts dates to Julian Dates and back.</li>
-    <li><a href="https://einst3inm.github.io/QRCodeGenerator/">QR Codes</a> turns a link into a QR code.</li>
-    <li><a href="https://einst3inm.github.io/WheelSpinner/">Spins</a> spins a wheel to pick something at random.</li>
-    <li><a href="https://einst3inm.github.io/GymTracker/">Gains</a> tracks gym workouts.</li>
-    <li><a href="https://einst3inm.github.io/LinearInterpolator/">Lines</a> estimates values between or beyond points you know.</li>
-  </ul></details>
-  <p>This site was designed to be free, private, and useful. Times are estimates, so check the drink. This site’s calibration runs on a function originally coded in <a href="https://github.com/Einst3inm/PeriodTracker/blob/main/PeriodTracker.py">Python</a>.</p>
-  <p>Version 1 (Last updated 23rd December, 2026)</p>
+  <p>Times are estimates, so check the drink. This site’s calibration runs on a function originally coded in <a href="https://github.com/Einst3inm/PeriodTracker/blob/main/PeriodTracker.py" target="_blank" rel="noopener noreferrer">Python</a>.</p>
+  <p>Version 2 (Last updated 23rd December, 2026)</p>
 </footer>
 <div id="sheet" class="sheet" hidden></div>
 <div id="toast" class="toast" role="status" hidden></div>
@@ -705,7 +701,7 @@ const isStandalone = () => { try { return matchMedia('(display-mode: standalone)
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function installSec() {
   let p, btn = '';
-  if (!onWeb()) p = `This downloaded copy can’t be installed. For an app icon on your phone or computer, open ${ext(APP_URL, 'the app link')} instead.`;
+  if (!onWeb()) p = `This downloaded copy can’t be installed. For an app icon on your phone or computer, open ${ext(APP_URL, 'the website')} instead.`;
   else if (isStandalone()) p = 'You’re using the installed app.';
   else if (S.installEvt) { p = 'Give Chills its own icon and window. It opens full screen and works offline.'; btn = '<div class="row"><button type="button" class="primary" data-a="install">Install app</button></div>'; }
   else if (isIOS()) p = 'In Safari, tap Share (tap ··· first if you don’t see it), then Add to Home Screen. Keep “Open as Web App” on and tap Add.';
@@ -747,47 +743,50 @@ function drawLine(I) { // ln(T - Tc) against time, labelled with the temperature
 }
 
 
-// ---------- settings and help ----------
+// ---------- settings and How it works ----------
 function howHTML() {
   const n = (t) => (t < 20 ? t.toFixed(1) : Math.round(t)), I = est(D.sel === 'ice' ? 'fridge' : D.sel), i18 = iceTau(18);
-  return `<p>A drink cools fast at first, then slower as it nears the temperature around it. That’s Newton’s law of cooling:</p>
+  return `<details><summary>How the time is worked out</summary><div><p>A drink cools fast at first, then slower as it nears the temperature around it. That’s Newton’s law of cooling:</p>
   <div class="eq">T(t) = T<sub>c</sub> + (T<sub>0</sub> − T<sub>c</sub>) e<sup>−t/τ</sup></div>
   <p>T<sub>0</sub> is the room temperature, T<sub>c</sub> is the temperature of the fridge, freezer or bath, and τ is the <b>time constant</b>: how long it takes to close 63% of the gap. So the time to a target is</p>
   <div class="eq">t = τ ln((T<sub>0</sub> − T<sub>c</sub>) ÷ (T<sub>target</sub> − T<sub>c</sub>))</div>
-  ${I.T ? `<p>Yours now, in the ${placeName(I.place)}: ${dur(I.tau)} × ln(${n1(I.T0 - I.Tc)} ÷ ${n1(I.target - I.Tc)}) = <b>${dur(I.hit)}</b>.${D.unit === 'F' ? ' (Both gaps are in °C.)' : ''}</p>` : ''}
-  <h3>Where the time constants come from</h3><p>Each is worked out from a published measurement.</p>
+  ${I.T ? `<p>Yours now, in the ${placeName(I.place)}: ${dur(I.tau)} × ln(${n1(I.T0 - I.Tc)} ÷ ${n1(I.target - I.Tc)}) = <b>${dur(I.hit)}</b>.${D.unit === 'F' ? ' (Both gaps are in °C.)' : ''}</p>` : ''}</div></details>
+  <details><summary>Where the time constants come from</summary><div><p>Each is worked out from a published measurement.</p>
   <div class="tw"><table style="min-width:620px"><thead><tr><th scope="col">Container</th><th scope="col">Place</th><th scope="col">Cooled from</th><th scope="col" class="num">Took</th><th scope="col" class="num">Time constant</th><th scope="col">Source</th></tr></thead><tbody>${MEAS.map((m) => `<tr><td>${KINDS[m[0]]}, ${sizeName(m[2])}</td><td>${PLACES[m[1]]}, ${temp(m[5])}</td><td>${temp(m[3])} to ${temp(m[4])}</td><td class="num">${dur(m[6])}</td><td class="num">${n(measTau(m))} min</td><td>${cite(m[7])}</td></tr>`).join('')}</tbody></table></div>
-  <ul style="margin-top:8px"><li>SINTEF’s times come from the data behind its charts, as listed by ${ext('https://github.com/jman4162/beverage-chill', 'beverage-chill')}. It doesn’t say what its 1.5 L bottle was made of; Chills treats it as plastic.</li><li>Clark and others report about 8 hours for 16 oz bottles to reach a fridge’s ${temp(1)}, whatever the material. Chills assumes that means from ${temp(21)} to within ${gap(1)}.</li><li>Butts and Murillo’s bottle stood away from the freezer’s fan. In a closed bin it took 74 minutes, and beside the fan 23.</li></ul>
-  <h3>Other sizes, in minutes</h3><p>Any size from ${sizeName(100)} to ${sizeName(3000)} works; these are examples. Bigger containers have less surface for each ml, so the time constant grows with the cube root of the size. Two measurements are averaged (geometric mean).</p>
-  <div class="tw"><table><thead><tr><th scope="col">Container</th><th scope="col" class="num">Fridge</th><th scope="col" class="num">Freezer</th><th scope="col" class="num">Bath</th></tr></thead><tbody>${Object.keys(KINDS).map((k) => SIZES[k].map((x) => `<tr><td>${KINDS[k]}, ${sizeName(x)}</td>${Object.keys(PLACES).map((p) => `<td class="num">${n(tauFor(k, p, x))}</td>`).join('')}</tr>`).join('')).join('')}</tbody></table></div>
-  <h3>Ice</h3><p>Water cools to ${temp(0)}, stays there while it freezes and gives off its latent heat (334 J for each gram, as much as cooling it by ${gap(80)}), then cools as ice to within ${gap(1)} of the freezer.</p><p>The time constant comes from ${cite('berno')} (also a ${cite('bernoP')}): a 145 ml block took 162 to 168 minutes to freeze in moving air at ${temp(-23)}. Scaled to an 18 ml cube, it’s ${dur(i18)}. As a check, ${cite('lib')} found about two hours for 18 ml cubes well below ${temp(-5)}; Chills gives ${dur(i18 * LF / (CW * 15))} at ${temp(-15)}.</p>
-  <h3>Your own readings</h3><p>On a graph of ln(T − T<sub>c</sub>) against time, cooling is a straight line. Your two readings fix it, in either order, and denomLinExtOrInterPol, a function originally coded in ${ext('https://github.com/Einst3inm/PeriodTracker/blob/main/PeriodTracker.py', 'Python')}, extends it to the target. Your time constant then scales every container in that place.</p>
-  <h3>Limits</h3><ul><li>Fridges and freezers differ, mostly in how much their air moves. “Check it from” is a quarter earlier than the estimate; that margin is a judgement.</li><li>Near the temperature of the fridge, drinks fall behind the formula. SINTEF’s can took 10 hours to reach ${temp(5)} in a ${temp(4)} fridge; the formula says about 6.</li><li>Times are for the middle of one container standing alone. A full shelf, or a full ice tray in still air, takes longer.</li><li>Sugar and alcohol lower the freezing point a little, so most drinks freeze slightly later than the warning says.</li></ul>`;
+  <ul style="margin-top:8px"><li>SINTEF’s times come from the data behind its charts, as listed by ${ext('https://github.com/jman4162/beverage-chill', 'beverage-chill')}. It doesn’t say what its 1.5 L bottle was made of; Chills treats it as plastic.</li><li>Clark and others report about 8 hours for 16 oz bottles to reach a fridge’s ${temp(1)}, whatever the material. Chills assumes that means from ${temp(21)} to within ${gap(1)}.</li><li>Butts and Murillo’s bottle stood away from the freezer’s fan. In a closed bin it took 74 minutes, and beside the fan 23.</li></ul></div></details>
+  <details><summary>Other sizes, in minutes</summary><div><p>Any size from ${sizeName(100)} to ${sizeName(3000)} works; these are examples. Bigger containers have less surface for each ml, so the time constant grows with the cube root of the size. Two measurements are averaged (geometric mean).</p>
+  <div class="tw"><table><thead><tr><th scope="col">Container</th><th scope="col" class="num">Fridge</th><th scope="col" class="num">Freezer</th><th scope="col" class="num">Bath</th></tr></thead><tbody>${Object.keys(KINDS).map((k) => SIZES[k].map((x) => `<tr><td>${KINDS[k]}, ${sizeName(x)}</td>${Object.keys(PLACES).map((p) => `<td class="num">${n(tauFor(k, p, x))}</td>`).join('')}</tr>`).join('')).join('')}</tbody></table></div></div></details>
+  <details><summary>Ice</summary><div><p>Water cools to ${temp(0)}, stays there while it freezes and gives off its latent heat (334 J for each gram, as much as cooling it by ${gap(80)}), then cools as ice to within ${gap(1)} of the freezer.</p><p>The time constant comes from ${cite('berno')} (also a ${cite('bernoP')}): a 145 ml block took 162 to 168 minutes to freeze in moving air at ${temp(-23)}. Scaled to an 18 ml cube, it’s ${dur(i18)}. As a check, ${cite('lib')} found about two hours for 18 ml cubes well below ${temp(-5)}; Chills gives ${dur(i18 * LF / (CW * 15))} at ${temp(-15)}.</p></div></details>
+  <details><summary>How your own readings are used</summary><div><p>On a graph of ln(T − T<sub>c</sub>) against time, cooling is a straight line. Your two readings fix it, in either order, and denomLinExtOrInterPol, a function originally coded in ${ext('https://github.com/Einst3inm/PeriodTracker/blob/main/PeriodTracker.py', 'Python')}, extends it to the target. Your time constant then scales every container in that place.</p></div></details>
+  <details><summary>Can I trust it?</summary><div><p>It’s an estimate, so check the drink. For a closer one, measure your own fridge: choose the fridge, then “Get a closer estimate” under the curve.</p><ul><li>Fridges and freezers differ, mostly in how much their air moves. “Check it from” is a quarter earlier than the estimate; that margin is a judgement.</li><li>Near the temperature of the fridge, drinks fall behind the formula. SINTEF’s can took 10 hours to reach ${temp(5)} in a ${temp(4)} fridge; the formula says about 6.</li><li>Times are for the middle of one container standing alone. A full shelf, or a full ice tray in still air, takes longer.</li><li>Sugar and alcohol lower the freezing point a little, so most drinks freeze slightly later than the warning says.</li></ul></div></details>
+  <details><summary>Using the countdown</summary><div><p><b>Will it ring?</b> Only while the page is open and the screen is awake. Phones pause web pages once they sleep or you switch apps, so set a phone timer too. The countdown isn’t lost: open Chills again and it shows the right time left.</p><p><b>If you’re late pressing Start,</b> press it, then correct “Went in at”.</p><p><b>If the drink isn’t at room temperature,</b> set Room temperature to the drink’s own temperature.</p><p><b>Ounces</b> are US fluid ounces: 1 oz is 29.57 ml.</p></div></details>
+  <details><summary>Installing it on a phone or computer</summary><div><p>Installed, Chills gets its own icon and works offline.</p><p><b>iPhone or iPad:</b> open ${ext(APP_URL, 'the website')} in Safari. Tap Share (tap ··· first if you don’t see it), then Add to Home Screen. Keep “Open as Web App” on and tap Add.</p><p><b>Android:</b> open the website in Chrome, tap ⋮, then Add to home screen, then Install.</p><p><b>Computer:</b> in Chrome or Edge, use the install icon in the address bar.</p><p>Your readings and settings stay in the browser or app where you entered them. Clearing the browser’s data deletes them.</p><p><b>Updates</b> reach the website and the installed app by themselves when they open with internet. A downloaded copy doesn’t update: download it again.</p></div></details>
+  <details id="how-apps"><summary>More apps</summary><div><p>Chills is part of a family of 9 apps with simple uses. The others are:</p>
+<ul>
+  <li><a href="https://einst3inm.github.io/PeriodTracker/" target="_blank" rel="noopener noreferrer">Cycles</a> tracks period cycles.</li>
+  <li><a href="https://einst3inm.github.io/BillSplitter/" target="_blank" rel="noopener noreferrer">Dutch?</a> splits a bill.</li>
+  <li><a href="https://einst3inm.github.io/MoneyPlanner/" target="_blank" rel="noopener noreferrer">k’ching</a> plans your money and shows it in charts.</li>
+  <li><a href="https://einst3inm.github.io/JulianDateConverter/" target="_blank" rel="noopener noreferrer">Julian Days</a> converts dates to Julian Dates and back.</li>
+  <li><a href="https://einst3inm.github.io/WheelSpinner/" target="_blank" rel="noopener noreferrer">Spins</a> spins a wheel to pick something at random.</li>
+  <li><a href="https://einst3inm.github.io/GymTracker/" target="_blank" rel="noopener noreferrer">Gains</a> tracks gym workouts.</li>
+  <li><a href="https://einst3inm.github.io/LinearInterpolator/" target="_blank" rel="noopener noreferrer">Lines</a> estimates values between or beyond points you know.</li>
+  <li><a href="https://einst3inm.github.io/QRCodeGenerator/" target="_blank" rel="noopener noreferrer">QR Codes</a> turns links and text into QR codes.</li>
+</ul></div></details>`;
 }
-const FAQ = [
-  ['How do I use it on my phone?', '<p>Open the app link and install it, so it gets its own icon and works offline.</p><p><b>iPhone or iPad:</b> in Safari, tap Share (tap ··· first if you don’t see it), then Add to Home Screen. Keep “Open as Web App” on and tap Add. Always open it from the icon, because it keeps its own data.</p><p><b>Android:</b> in Chrome, tap ⋮, then Add to home screen, then Install.</p>'],
-  ['How do I use it on a computer?', '<p>Open the app link, or the chills.html file you downloaded, in any browser. In Chrome or Edge you can install the app link from the address bar.</p>'],
-  ['Will it ring?', '<p>Only while the page is open and the screen is awake. Phones pause web pages once they sleep or you switch apps, so set a phone timer too. The countdown isn’t lost: open Chills again and it shows the right time left.</p>'],
-  ['What if the drink isn’t at room temperature?', '<p>Set Room temperature to the drink’s own temperature. If you’re late pressing Start, press it, then correct “Went in at”.</p>'],
-  ['Which ounces?', '<p>US fluid ounces: 1 oz is 29.57 ml.</p>'],
-  ['Can I trust it?', '<p>It’s an estimate, so check the drink. For a closer one, measure your own fridge: choose the fridge, then “Get a closer estimate” under the curve.</p>'],
-  ['Where is my data kept?', '<p>In this browser, on this device. Nothing is sent anywhere, and there’s no account. It isn’t encrypted. Each browser, installed app and downloaded copy keeps its own. Clearing the browser’s data erases it.</p>'],
-  ['How do I get updates?', '<p>The app link and installed app update by themselves when you open them with internet. A downloaded file doesn’t: download it again.</p>']
-];
 function sheetHTML() {
   const head = (t) => `<div class="shead"><h2 id="st">${t}</h2><button class="icon" type="button" data-a="close" aria-label="Close">${XI}</button></div>`;
   if (S.sheet === 'measure') return head('Measure your own') + measureHTML();
   const cals = Object.keys(D.cal), th = themePref();
-  return head('Settings and help') + `<label class="check"><input type="checkbox" id="optS"${D.sound ? ' checked' : ''}> Ring when it’s ready</label><label class="check"><input type="checkbox" id="optD"${th === 'device' ? ' checked' : ''}> Match my device’s light or dark mode</label>
+  if (S.sheet === 'how') return head('How it works') + howHTML();
+  return head('Settings') + `<label class="check"><input type="checkbox" id="optS"${D.sound ? ' checked' : ''}> Ring when it’s ready</label><label class="check"><input type="checkbox" id="optD"${th === 'device' ? ' checked' : ''}> Match my device’s light or dark mode</label>
   ${cals.length ? `<h3>My time constants</h3>${cals.map((p) => { const c = D.cal[p]; return `<div style="display:flex;align-items:center;gap:8px"><p style="margin:0 auto 0 0">${PLACES[p]}: ${dur(c.tau)} with a ${boxName(c.kind, c.ml)}</p><button type="button" class="btn" data-a="rmcal" data-p="${p}" aria-label="Remove my time constant for the ${placeName(p)}">Remove</button></div>`; }).join('')}` : ''}
   ${installSec()}
-  <div class="acts" style="margin-bottom:14px"><button type="button" class="btn" data-a="wipe">Delete my data</button></div>
-  <details><summary>How it works</summary><div>${howHTML()}</div></details>${FAQ.map(([q, a]) => `<details><summary>${q}</summary><div>${a}</div></details>`).join('')}`;
+  <div class="acts" style="margin-bottom:14px"><button type="button" class="btn" data-a="wipe">Delete my data</button></div>`;
 }
 function openSheet(name) {
   const back = S.back, el = $('#sheet'); S.sheet = name;
   if (!name) { el.hidden = true; el.innerHTML = ''; document.body.style.overflow = ''; const b = back && document.querySelector(back); if (b) b.focus({ preventScroll: true }); S.back = null; return; }
-  if (el.hidden) S.back = name === 'measure' ? '[data-a=measure]' : '#moreBtn';
+  if (el.hidden) S.back = name === 'measure' ? '[data-a=measure]' : name === 'how' ? '#helpBtn' : '#moreBtn';
   el.innerHTML = `<div class="sbox" role="dialog" aria-modal="true" aria-labelledby="st">${sheetHTML()}</div>`;
   el.hidden = false; document.body.style.overflow = 'hidden';
   if (name === 'measure') paintMeasure();
@@ -845,7 +844,7 @@ const ACT = {
   vol: (b) => { D.vol = b.dataset.v; for (const k of ['ml', 'mml', 'ice']) delete S.bad[k]; const me = `[data-a=vol][data-v=${D.vol}][data-for=${b.dataset.for}]`; changed(); if (S.sheet) redoSheet(me); refocus(me); },
   unit: () => { D.unit = D.unit === 'C' ? 'F' : 'C'; S.bad = {}; changed(); },
   theme: () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'),
-  more: () => openSheet('more'), close: () => openSheet(null),
+  more: () => openSheet('more'), how: () => openSheet('how'), close: () => openSheet(null),
   undo: () => { const f = toastFn; toastFn = null; $('#toast').hidden = true; if (f) f(); },
   wipe: () => { undoable('Your data was deleted.', () => { D = fresh(); S.bad = {}; try { localStorage.removeItem(KEY); } catch (e) { /* nothing stored */ } openSheet(null); render(); }); },
   install: async () => { const ev = S.installEvt; if (!ev) return; S.installEvt = null; try { ev.prompt(); await ev.userChoice; } catch (e) { /* the browser declined */ } if (S.sheet === 'more') redoSheet('.shead .icon'); }

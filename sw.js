@@ -1,7 +1,7 @@
 // Lets the app open without internet after the first visit.
 // It always tries the website first and only falls back to its saved copy of the app's files.
 // It never sees or stores your readings: those stay in the browser's own storage.
-const CACHE = 'chills-v1';
+const CACHE = 'chills-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png', './icon-512-maskable.png'];
 const fill = () => caches.open(CACHE).then((c) => c.addAll(FILES));
 self.addEventListener('install', (e) => e.waitUntil(fill().then(() => self.skipWaiting())));
