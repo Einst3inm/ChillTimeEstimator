@@ -276,6 +276,7 @@ ul{padding-left:20px;margin:0}li{margin:5px 0}
 sub,sup{font-size:.75em;line-height:0}
 .toast{position:fixed;left:50%;bottom:max(16px,calc(env(safe-area-inset-bottom) + 8px));transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 24px);font-size:15px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 .toast span{padding:8px 10px 8px 0}
+.scp{padding:12px;border-radius:14px;border:1.5px dashed var(--line2);background:var(--bg);font-size:14px;user-select:all;-webkit-user-select:all;overflow-wrap:anywhere}.note .link{min-height:32px;padding:0}ol{padding-left:22px;margin:0}
 .toast{pointer-events:none}.toast button{pointer-events:auto;min-height:44px;padding:0 14px;border-radius:10px;border:0;background:var(--bg);color:var(--ink);font-weight:800;flex:none}
 </style>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23005F8E'/><path transform='translate(10 9.6) scale(.8)' d='M50 95H28C21 95 17 91 17 84V56C17 41 41 38 41 25V6H59V25C59 38 83 41 83 56V84C83 91 79 95 72 95H50L50 77.6L44 82.1L50 77.6L56 82.1L50 77.6L50 65L39.1 71.3L32.2 68.4L39.1 71.3L31.8 75.5L39.1 71.3L38.2 78.7L39.1 71.3L50 65L39.1 58.7L38.2 51.3L39.1 58.7L31.8 54.5L39.1 58.7L32.2 61.6L39.1 58.7L50 65L50 52.4L56 47.9L50 52.4L50 44L50 52.4L44 47.9L50 52.4L50 65L60.9 58.7L67.8 61.6L60.9 58.7L68.2 54.5L60.9 58.7L61.8 51.3L60.9 58.7L50 65L60.9 71.3L61.8 78.7L60.9 71.3L68.2 75.5L60.9 71.3L67.8 68.4L60.9 71.3L50 65' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/></svg>">
@@ -304,7 +305,7 @@ sub,sup{font-size:.75em;line-height:0}
 </main>
 <footer class="wrap foot">
   <p>Times are estimates, so check the drink. This site’s calibration runs on a function originally coded in <a href="https://github.com/Einst3inm/PeriodTracker/blob/main/PeriodTracker.py" target="_blank" rel="noopener noreferrer">Python</a>.</p>
-  <p>Version 2 (Last updated 23rd December, 2026)</p>
+  <p>Version 3 (Last updated 1st January, 2027)</p>
 </footer>
 <div id="sheet" class="sheet" hidden></div>
 <div id="toast" class="toast" role="status" hidden></div>
@@ -368,7 +369,7 @@ const KEY = 'chills.v1', THEME_KEY = 'chills.theme';
 const US = /-US$/i.test(navigator.language || '');
 const SLOTS = ['freezer', 'ice', 'fridge', 'bath']; // the four things on show, each with its own countdown
 const none = () => ({ T: null, t: null });
-const fresh = () => ({ unit: US ? 'F' : 'C', vol: US ? 'oz' : 'ml', sound: true, room: US ? 38 / 1.8 : 21, fridge: US ? 8 / 1.8 : 4, freezer: US ? -32 / 1.8 : -18, target: US ? 13 / 1.8 : 7, kind: 'can', ml: US ? 12 * FLOZ : 330, ice: 18, own: true, sel: 'fridge', run: {}, m: { place: 'fridge', kind: 'can', ml: US ? 12 * FLOZ : 330, a: none(), b: none() }, cal: {} });
+const fresh = () => ({ unit: US ? 'F' : 'C', vol: US ? 'oz' : 'ml', sound: true, alarm: false, room: US ? 38 / 1.8 : 21, fridge: US ? 8 / 1.8 : 4, freezer: US ? -32 / 1.8 : -18, target: US ? 13 / 1.8 : 7, kind: 'can', ml: US ? 12 * FLOZ : 330, ice: 18, own: true, sel: 'fridge', run: {}, m: { place: 'fridge', kind: 'can', ml: US ? 12 * FLOZ : 330, a: none(), b: none() }, cal: {} });
 const LIM = { room: [1, 45], fridge: [-2, 15], freezer: [-40, -1], target: [0, 30], rA: [-5, 60], rB: [-5, 60], ml: [100, 3000], mml: [100, 3000], ice: [2, 300] };
 const LABEL = { room: 'Room temperature', fridge: 'Fridge temperature', freezer: 'Freezer temperature', target: 'Target temperature', rA: 'First reading', rB: 'Second reading', ml: 'Size', mml: 'Size', ice: 'Ice cube size' };
 const isVol = (k) => k === 'ml' || k === 'mml' || k === 'ice';
@@ -381,7 +382,7 @@ function clean(o) { // keep only what makes sense from the stored copy
   const box = (x, y) => { if (x && KINDS[x.kind]) { y.kind = x.kind; if (num(x.ml, 'ml')) y.ml = x.ml; else if (!y.ml) y.ml = 330; } return y; };
   if (o.vol === 'ml' || o.vol === 'oz') d.vol = o.vol;
   if (o.unit === 'C' || o.unit === 'F') d.unit = o.unit;
-  d.sound = o.sound !== false; d.own = o.own !== false;
+  d.sound = o.sound !== false; d.alarm = o.alarm === true; d.own = o.own !== false;
   for (const k of ['room', 'fridge', 'freezer', 'target']) if (num(o[k], k)) d[k] = o[k];
   if (SLOTS.includes(o.sel)) d.sel = o.sel;
   if (num(o.ice, 'ice')) d.ice = o.ice;
@@ -390,6 +391,7 @@ function clean(o) { // keep only what makes sense from the stored copy
   for (const s of SLOTS) {
     const r = o.run && o.run[s]; if (!r || !t(r.start) || !num(r.T0, 'rA')) continue;
     if (s === 'ice') { if (num(r.ml, 'ice')) d.run.ice = { start: r.start, T0: r.T0, ml: r.ml }; } else if (r.tau > 0 && num(r.target, 'target') && KINDS[r.kind]) d.run[s] = Object.assign(box(r, {}), { start: r.start, T0: r.T0, tau: r.tau, target: r.target, own: !!r.own }, Array.isArray(r.dots) && r.dots.length === 2 ? { dots: r.dots } : {});
+    if (d.run[s] && typeof r.al === 'number') d.run[s].al = r.al;
   }
   for (const p in PLACES) { const c = o.cal && o.cal[p]; if (c && c.f > 0.02 && c.f < 50 && c.tau > 0) d.cal[p] = Object.assign(box(c, { kind: 'can', ml: 330 }), { f: c.f, tau: c.tau }); }
   return d;
@@ -532,7 +534,7 @@ const pick = (k, v, cur, html, label) => `<button type="button" class="opt" data
 function renderDoor() {
   $('#door').innerHTML = `<div class="bin kinds" role="group" aria-label="Container">${Object.keys(KINDS).map((k) => pick('kind', k, D.kind, art(k, 1000, 32) + `<span>${KINDS[k]}</span>`)).join('')}</div>
   <div class="bin">${sizeField('ml', 'Size')}</div>
-  <div class="bin two"><div><span class="lab" aria-hidden="true">Room temperature</span>${step('room')}</div><div><span class="lab" aria-hidden="true">Target temperature</span>${step('target')}</div></div>
+  <div class="bin two"><div><span class="lab" aria-hidden="true">Room temperature</span>${step('room')}</div><div><span class="lab" aria-hidden="true">Target temperature</span>${step('target')}</div></div>${alarmRow()}
   <p class="msg" id="msg" role="alert" hidden></p>`;
 }
 
@@ -559,6 +561,41 @@ function paintSlot(s) {
   if (I.running && left <= 0) el.dataset.hot = ''; else delete el.dataset.hot;
   el.querySelector('.bar').style.width = I.running ? clamp((now - I.zero) / MIN / I.hit, 0, 1) * 100 + '%' : 0;
   return I;
+}
+
+// ---------- an alarm on the iPhone ----------
+// A web page can't set an alarm or a reminder by itself, so an iPhone shortcut does it. This opens the shortcut and hands it the text.
+const goTo = (u) => { if (window.__noNav) window.__noNav.push(u); else location.href = u; };
+const runSC = (name, o) => goTo(`shortcuts://run-shortcut?name=${encodeURIComponent(name)}&input=text&text=${encodeURIComponent(JSON.stringify(o).replace(/\u00a0/g, ' '))}`);
+const isoLocal = (ms) => { const d = new Date(ms), p = (v) => String(v).padStart(2, '0'), z = -d.getTimezoneOffset(), a = Math.abs(z); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}:00${z < 0 ? '-' : '+'}${p(Math.floor(a / 60))}:${p(a % 60)}`; };
+const SCN = 'Chills Alarm';
+const SCP = `Make a shortcut called “${SCN}” that sets an alarm. Its input is text containing JSON with two values: time (a date and time) and label (text). Get the dictionary from the shortcut input. Then use Create Alarm once: the time is time, the label is label, and it doesn’t repeat. Use the values from the dictionary, and don’t ask me anything.`;
+const outOf = (s) => (s === 'ice' ? 'Your ice cubes are frozen' : `Take the drink out of the ${placeName(s)}`);
+const alarmAt = (I) => Math.max(Math.ceil(I.end / MIN), Math.floor(Date.now() / MIN) + 2) * MIN; // alarms go by the minute, and never in the past
+const alarmFar = (I) => I.end - Date.now() > 23.5 * 60 * MIN; // an alarm is a time of day, so a day ahead is as far as it goes
+const alarmOK = (I, r) => r.al && Math.abs(r.al - Math.ceil(I.end / MIN) * MIN) < 3 * MIN;
+function setAlarm(s) {
+  const I = est(s), r = D.run[s]; if (!r || !I.T || I.end <= Date.now()) return false;
+  if (alarmFar(I)) { toast('That’s more than a day away, too far for an alarm.'); return false; }
+  r.al = alarmAt(I); save(); update(); runSC(SCN, { time: isoLocal(r.al), label: outOf(s) }); return true;
+}
+function alarmNote(I, r, left) {
+  if (!isIOS()) return `<b>Set a phone timer for ${dur(left)} too.</b> ${TIMER}`;
+  const btn = (t) => `<button type="button" class="link" data-a="setalarm">${t}</button>`;
+  if (!D.alarm) return `<b>Want an iPhone alarm?</b> ${TIMER} An alarm rings anyway. <button type="button" class="link" data-a="alarm">Set it up</button>`;
+  if (alarmFar(I)) return 'This is more than a day away, too far for an iPhone alarm.';
+  return alarmOK(I, r) ? `<b>iPhone alarm: ${when(r.al)}.</b> ${btn('Set it again')}` : `${r.al ? '<b>The time changed.</b> ' : '<b>No alarm set for this one.</b> '}${btn('Set an alarm for ' + when(alarmAt(I)))}`;
+}
+const alarmRow = () => (isIOS() ? `<div class="bin"><label class="check"><input type="checkbox" id="optA"${D.alarm ? ' checked' : ''}> Set an iPhone alarm when I tap Start</label></div>` : '');
+function alarmHTML() {
+  const k = (t) => `<b>${t}</b>`;
+  return `<p>Phones pause web pages, so Chills can’t ring once your iPhone sleeps. A shortcut can set a real alarm instead. It rings even with Chills closed, and says ${k('Take the drink out of the freezer')}, or wherever you put it.</p>
+  <h3>1. Copy this description</h3><p class="scp" id="scp">${SCP}</p><div class="acts"><button type="button" class="btn main" data-a="buildsc">Copy and open Shortcuts</button><button type="button" class="btn" data-a="copysc">Copy only</button></div>
+  <h3>2. Paste it into Shortcuts</h3><p>Paste it where Shortcuts asks what you want your shortcut to do, then send it. Check that it’s named exactly ${k(SCN)}.</p>
+  <h3>3. Test it</h3><p>This sets an alarm for two minutes from now. Tap ${k('Allow')} if your iPhone asks.</p><div class="acts"><button type="button" class="btn" data-a="testalarm">Send a test</button><button type="button" class="btn${D.alarm ? '' : ' main'}" data-a="alarmon">${D.alarm ? 'Turn off' : 'It works. Turn it on'}</button></div>
+  <details style="margin-top:14px"><summary>Or build it by hand</summary><div><p>Use this if your iPhone has no box for a description. That box needs iOS 27 and Apple Intelligence.</p><ol><li>In Shortcuts, tap ${k('+')} and name it ${k(SCN)}, exactly.</li><li>Add ${k('Get Dictionary from Input')}, using Shortcut Input.</li><li>Add ${k('Get Dictionary Value')} twice, each from that Dictionary: ${k('time')}, then ${k('label')}.</li><li>Add ${k('Create Alarm')}. Set its time to the time value and its label to the label value.</li></ol></div></details>
+  <details><summary>If the test goes wrong</summary><div><ul><li>${k('It asks for a time:')} add ${k('Get Dates from Input')} after the time value, and use its result as the alarm’s time.</li><li>${k('The alarm has no message:')} open Create Alarm, tap its arrow and put the label value in Label.</li><li>${k('Nothing happens:')} check the name. It has to be exactly ${SCN}.</li></ul></div></details>
+  <p class="mut" style="font-size:14px;margin:10px 0 14px">Your iPhone switches to Shortcuts for a moment each time. If you stop a countdown early, its alarm still rings unless you turn it off in Clock.</p>`;
 }
 
 // ---------- the curve for the chosen slot ----------
@@ -623,7 +660,7 @@ function paintCurve() {
   $('#chw').hidden = $('#tbl').hidden = !I.T; $('#stages').innerHTML = '';
   if (!I.T) { $('#cline').textContent = I.err; $('#notes').innerHTML = ''; return; }
   $('#cline').textContent = I.stages ? `From ${temp(I.T0)} to solid ice.` : `From ${temp(I.T0)} to ${temp(I.target)}.` + (I.early && I.end > now ? ` Check it from ${when(I.zero + I.early * MIN)}.` : '');
-  if (I.running && left > 0) n.push(`<b>Set a phone timer for ${dur(left)} too.</b> ${TIMER}`);
+  if (I.running && left > 0) n.push(alarmNote(I, r, left));
   if (I.running && !canStore) n.push('This browser can’t store anything, so the countdown is lost when you close the page.');
   if (I.freeze) n.push(`<b>It could start to freeze from about ${when(I.zero + I.freeze * MIN)}.</b> The ice can burst a can or bottle.`);
   if (!I.stages && I.target - I.Tc < 2) n.push(`The last few degrees are slow this close to ${temp(I.Tc)}. It could take much longer.`);
@@ -759,7 +796,7 @@ function howHTML() {
   <details><summary>Ice</summary><div><p>Water cools to ${temp(0)}, stays there while it freezes and gives off its latent heat (334 J for each gram, as much as cooling it by ${gap(80)}), then cools as ice to within ${gap(1)} of the freezer.</p><p>The time constant comes from ${cite('berno')} (also a ${cite('bernoP')}): a 145 ml block took 162 to 168 minutes to freeze in moving air at ${temp(-23)}. Scaled to an 18 ml cube, it’s ${dur(i18)}. As a check, ${cite('lib')} found about two hours for 18 ml cubes well below ${temp(-5)}; Chills gives ${dur(i18 * LF / (CW * 15))} at ${temp(-15)}.</p></div></details>
   <details><summary>How your own readings are used</summary><div><p>On a graph of ln(T − T<sub>c</sub>) against time, cooling is a straight line. Your two readings fix it, in either order, and denomLinExtOrInterPol, a function originally coded in ${ext('https://github.com/Einst3inm/PeriodTracker/blob/main/PeriodTracker.py', 'Python')}, extends it to the target. Your time constant then scales every container in that place.</p></div></details>
   <details><summary>Can I trust it?</summary><div><p>It’s an estimate, so check the drink. For a closer one, measure your own fridge: choose the fridge, then “Get a closer estimate” under the curve.</p><ul><li>Fridges and freezers differ, mostly in how much their air moves. “Check it from” is a quarter earlier than the estimate; that margin is a judgement.</li><li>Near the temperature of the fridge, drinks fall behind the formula. SINTEF’s can took 10 hours to reach ${temp(5)} in a ${temp(4)} fridge; the formula says about 6.</li><li>Times are for the middle of one container standing alone. A full shelf, or a full ice tray in still air, takes longer.</li><li>Sugar and alcohol lower the freezing point a little, so most drinks freeze slightly later than the warning says.</li></ul></div></details>
-  <details><summary>Using the countdown</summary><div><p><b>Will it ring?</b> Only while the page is open and the screen is awake. Phones pause web pages once they sleep or you switch apps, so set a phone timer too. The countdown isn’t lost: open Chills again and it shows the right time left.</p><p><b>If you’re late pressing Start,</b> press it, then correct “Went in at”.</p><p><b>If the drink isn’t at room temperature,</b> set Room temperature to the drink’s own temperature.</p><p><b>Ounces</b> are US fluid ounces: 1 oz is 29.57 ml.</p></div></details>
+  <details><summary>Using the countdown</summary><div><p><b>Will it ring?</b> Only while the page is open and the screen is awake. Phones pause web pages once they sleep or you switch apps, so set a phone timer too. The countdown isn’t lost: open Chills again and it shows the right time left.</p><p><b>On an iPhone,</b> Start can set a real alarm for you, which rings even with Chills closed. Switch on “Set an iPhone alarm when I tap Start” and follow the steps once.</p><p><b>If you’re late pressing Start,</b> press it, then correct “Went in at”.</p><p><b>If the drink isn’t at room temperature,</b> set Room temperature to the drink’s own temperature.</p><p><b>Ounces</b> are US fluid ounces: 1 oz is 29.57 ml.</p></div></details>
   <details><summary>Installing it on a phone or computer</summary><div><p>Installed, Chills gets its own icon and works offline.</p><p><b>iPhone or iPad:</b> open ${ext(APP_URL, 'the website')} in Safari. Tap Share (tap ··· first if you don’t see it), then Add to Home Screen. Keep “Open as Web App” on and tap Add.</p><p><b>Android:</b> open the website in Chrome, tap ⋮, then Add to home screen, then Install.</p><p><b>Computer:</b> in Chrome or Edge, use the install icon in the address bar.</p><p>Your readings and settings stay in the browser or app where you entered them. Clearing the browser’s data deletes them.</p><p><b>Updates</b> reach the website and the installed app by themselves when they open with internet. A downloaded copy doesn’t update: download it again.</p></div></details>
   <details id="how-apps"><summary>More apps</summary><div><p>Chills is part of a family of 9 apps with simple uses. The others are:</p>
 <ul>
@@ -778,7 +815,9 @@ function sheetHTML() {
   if (S.sheet === 'measure') return head('Measure your own') + measureHTML();
   const cals = Object.keys(D.cal), th = themePref();
   if (S.sheet === 'how') return head('How it works') + howHTML();
+  if (S.sheet === 'alarm') return head('iPhone alarm') + alarmHTML();
   return head('Settings') + `<label class="check"><input type="checkbox" id="optS"${D.sound ? ' checked' : ''}> Ring when it’s ready</label><label class="check"><input type="checkbox" id="optD"${th === 'device' ? ' checked' : ''}> Match my device’s light or dark mode</label>
+  ${isIOS() ? `<h3>iPhone alarm</h3><p class="mut">${D.alarm ? 'On. Start also sets an alarm.' : 'Off. With a shortcut, Start can also set an alarm.'}</p><div class="acts"><button type="button" class="btn" data-a="alarm">${D.alarm ? 'Change or test it' : 'Set it up'}</button></div>` : ''}
   ${cals.length ? `<h3>My time constants</h3>${cals.map((p) => { const c = D.cal[p]; return `<div style="display:flex;align-items:center;gap:8px"><p style="margin:0 auto 0 0">${PLACES[p]}: ${dur(c.tau)} with a ${boxName(c.kind, c.ml)}</p><button type="button" class="btn" data-a="rmcal" data-p="${p}" aria-label="Remove my time constant for the ${placeName(p)}">Remove</button></div>`; }).join('')}` : ''}
   ${installSec()}
   <div class="acts" style="margin-bottom:14px"><button type="button" class="btn" data-a="wipe">Delete my data</button></div>`;
@@ -786,7 +825,7 @@ function sheetHTML() {
 function openSheet(name) {
   const back = S.back, el = $('#sheet'); S.sheet = name;
   if (!name) { el.hidden = true; el.innerHTML = ''; document.body.style.overflow = ''; const b = back && document.querySelector(back); if (b) b.focus({ preventScroll: true }); S.back = null; return; }
-  if (el.hidden) S.back = name === 'measure' ? '[data-a=measure]' : name === 'how' ? '#helpBtn' : '#moreBtn';
+  if (el.hidden) S.back = name === 'alarm' ? '#optA' : name === 'measure' ? '[data-a=measure]' : name === 'how' ? '#helpBtn' : '#moreBtn';
   el.innerHTML = `<div class="sbox" role="dialog" aria-modal="true" aria-labelledby="st">${sheetHTML()}</div>`;
   el.hidden = false; document.body.style.overflow = 'hidden';
   if (name === 'measure') paintMeasure();
@@ -818,7 +857,9 @@ const ACT = {
     if (!I.T) { changed(); toast(I.err); return; }
     wakeAudio(); S.last = Date.now();
     D.run[s] = s === 'ice' ? { start: Date.now(), T0: I.T0, ml: D.ice } : { start: Date.now(), T0: I.T0, tau: I.tau, target: I.target, kind: D.kind, ml: D.ml, own: !!I.own };
-    changed(); refocus(`[data-a=stop][data-s=${s}]`); toast(`Started. Set a phone timer for ${dur(Math.max(1, Math.floor(I.hit)))} too: ${TIMER.replace('This', 'this')}`, null, 12000);
+    changed(); refocus(`[data-a=stop][data-s=${s}]`);
+    if (isIOS()) { if (!D.alarm) toast('Started.'); else if (setAlarm(s)) toast(`Started. Setting an iPhone alarm for ${when(D.run[s].al)}.`); return; }
+    toast(`Started. Set a phone timer for ${dur(Math.max(1, Math.floor(I.hit)))} too: ${TIMER.replace('This', 'this')}`, null, 12000);
   },
   stop: (b) => { const s = b.dataset.s; undoable('Countdown stopped.', () => { delete D.run[s]; changed(); }); refocus(`[data-a=start][data-s=${s}]`); },
   pick: (b) => {
@@ -844,6 +885,11 @@ const ACT = {
   vol: (b) => { D.vol = b.dataset.v; for (const k of ['ml', 'mml', 'ice']) delete S.bad[k]; const me = `[data-a=vol][data-v=${D.vol}][data-for=${b.dataset.for}]`; changed(); if (S.sheet) redoSheet(me); refocus(me); },
   unit: () => { D.unit = D.unit === 'C' ? 'F' : 'C'; S.bad = {}; changed(); },
   theme: () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'),
+  alarm: () => openSheet('alarm'), setalarm: () => setAlarm(D.sel),
+  copysc: async () => { try { await navigator.clipboard.writeText(SCP); toast('Description copied.'); return true; } catch (e) { const q = document.createRange(), g = getSelection(); q.selectNodeContents($('#scp')); g.removeAllRanges(); g.addRange(q); toast('Copying didn’t work here. The text is selected, so copy it by hand.'); return false; } },
+  buildsc: async () => { if (await ACT.copysc()) goTo('shortcuts://create-shortcut'); },
+  testalarm: () => runSC(SCN, { time: isoLocal((Math.floor(Date.now() / MIN) + 2) * MIN), label: 'Test from Chills' }),
+  alarmon: () => { D.alarm = !D.alarm; openSheet(null); changed(); toast(D.alarm ? 'On. Start now sets an iPhone alarm too.' : 'iPhone alarm turned off.'); },
   more: () => openSheet('more'), how: () => openSheet('how'), close: () => openSheet(null),
   undo: () => { const f = toastFn; toastFn = null; $('#toast').hidden = true; if (f) f(); },
   wipe: () => { undoable('Your data was deleted.', () => { D = fresh(); S.bad = {}; try { localStorage.removeItem(KEY); } catch (e) { /* nothing stored */ } openSheet(null); render(); }); },
@@ -860,6 +906,7 @@ document.addEventListener('change', (ev) => {
   const t = ev.target;
   if (t.id === 'own') { D.own = t.checked; save(); update(); }
   else if (t.id === 'optS') { D.sound = t.checked; save(); wakeAudio(); }
+  else if (t.id === 'optA') { if (t.checked) { t.checked = false; openSheet('alarm'); } else { D.alarm = false; changed(); refocus('#optA'); } }
   else if (t.id === 'optD') setTheme(t.checked ? 'device' : document.documentElement.dataset.theme);
   else if (t.id === 'went' && t.value) { const r = D.run[D.sel], old = r.start; r.start = lastAt(t.value); if (r.dots) { const d = (old - r.start) / MIN; if (Math.abs(d) >= 1) delete r.dots; } changed(); refocus('#went'); }
   else if (t.id === 'mPlace') { D.m.place = t.value; save(); redoSheet('#mPlace'); }

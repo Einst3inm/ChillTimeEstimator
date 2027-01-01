@@ -12,11 +12,12 @@ The app is an open fridge. It shows the time for the freezer, the fridge, an ice
 
 - **Turn the ring**, or type, to set the size in ml or oz.
 - **Start** any of them to get a countdown and a take-out time. All four can run together.
+- **An iPhone alarm** when you tap Start, if you want one. A shortcut sets it, so it rings with the app closed.
 - **The curve** shows the target, now and the take-out time.
 - **Measure your own:** two thermometer readings give the time constant of your own fridge.
 - **Private:** no account and no trackers. Nothing leaves the device.
 
-Times are estimates. Drinks left in the freezer can freeze and burst. The page can't reliably ring once a phone sleeps or the app is in the background, so set a phone timer too.
+Times are estimates. Drinks left in the freezer can freeze and burst. The page can't reliably ring once a phone sleeps or the app is in the background, so set a phone timer too, or turn on the iPhone alarm.
 
 ## Python
 
